@@ -16,7 +16,7 @@ public:
         read(mesh, getTestFile("cylinder_low.off"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -30,7 +30,7 @@ TEST_F(BoundaryCurvatureDerivativesTest, ComputeBoundaryCurvatureGradient)
     Eigen::VectorXd& dofs = ws.m_dofs.getDofs();
     for (pmp::Vertex v0 : mesh.vertices())
     {
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
         LocalGradient<Eigen::RowVector3d> g;
         computeBoundaryCurvatureGradient(ws, v0, g);
 
@@ -38,21 +38,21 @@ TEST_F(BoundaryCurvatureDerivativesTest, ComputeBoundaryCurvatureGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double K_plus = computeBoundaryCurvature(ws, v0);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double K_minus = computeBoundaryCurvature(ws, v0);
 
                 const double dK = (K_plus - K_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], dK, atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

@@ -17,7 +17,7 @@ public:
 
         ws.m_dualAreaMode = DualAreaMode::Barycentric;
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -30,7 +30,7 @@ TEST_F(DualAreaDerivativesTest, ComputeBarycentricAreaGradient)
     Eigen::VectorXd& dofs = ws.m_dofs.getDofs();
     for (pmp::Vertex v0 : mesh.vertices())
     {
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
         LocalGradient<Eigen::RowVector3d, 8> g;
         computeBarycentricAreaGradient(ws, v0, g);
 
@@ -38,21 +38,21 @@ TEST_F(DualAreaDerivativesTest, ComputeBarycentricAreaGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_plus = computeBarycentricArea(ws, v0);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_minus = computeBarycentricArea(ws, v0);
 
                 const double dA = (A_plus - A_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], dA));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -64,7 +64,7 @@ TEST_F(DualAreaDerivativesTest, ComputeVoronoiAreaGradient)
     Eigen::VectorXd& dofs = ws.m_dofs.getDofs();
     for (pmp::Vertex v0 : mesh.vertices())
     {
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
         LocalGradient<Eigen::RowVector3d, 8> g;
         computeVoronoiAreaGradient(ws, v0, g);
 
@@ -72,21 +72,21 @@ TEST_F(DualAreaDerivativesTest, ComputeVoronoiAreaGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_plus = computeVoronoiArea(ws, v0);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_minus = computeVoronoiArea(ws, v0);
 
                 const double dA = (A_plus - A_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], dA));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

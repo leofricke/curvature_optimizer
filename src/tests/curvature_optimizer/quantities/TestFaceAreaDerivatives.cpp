@@ -16,7 +16,7 @@ public:
         read(mesh, getTestFile("cylinder_low.off"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -36,21 +36,21 @@ TEST_F(TriangleAreaDerivativesTest, ComputeTriangleAreaGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_plus = computeTriangleArea(ws, f);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_minus = computeTriangleArea(ws, f);
 
                 const double dA = (A_plus - A_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], dA));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -69,21 +69,21 @@ TEST_F(TriangleAreaDerivativesTest, ComputeTriangleNormalJacobian)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d n_plus = computeTriangleNormal(ws, f);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d n_minus = computeTriangleNormal(ws, f);
 
                 const Eigen::Vector3d dn = (n_plus - n_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDerivMatrix(g[vv].col(j), dn));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -98,7 +98,7 @@ public:
         read(mesh, getTestFile("two_quads.obj"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -118,21 +118,21 @@ TEST_F(PolygonAreaDerivativesTest, ComputePolygonAreaGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_plus = computePolygonArea(ws, f);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double A_minus = computePolygonArea(ws, f);
 
                 const double dA = (A_plus - A_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], dA));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -151,21 +151,21 @@ TEST_F(PolygonAreaDerivativesTest, ComputePolygonNormalJacobian)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d n_plus = computePolygonNormal(ws, f);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d n_minus = computePolygonNormal(ws, f);
 
                 const Eigen::Vector3d dn = (n_plus - n_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDerivMatrix(g[vv].col(j), dn));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

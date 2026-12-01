@@ -44,7 +44,7 @@ void RegularizationEnergy::evaluateElement(size_t element, GaussNewtonElementCon
         {
             for (int i = 0; i < 3; ++i)
             {
-                ctx.jacobianRow(i).insert(dofIdx * 3 + i, 1.0);
+                ctx.jacobianRow(i).insert(dofIdx + i, 1.0);
             }
         }
     }

@@ -14,7 +14,7 @@ void insertVertexGradient(JacobianRow& row, const CurvatureOptimizerWorkspace& w
         const int dofIdx = ws.m_dofs.dofIdx(v);
         if (dofIdx >= 0)
         {
-            row.insertSegment(dofIdx * 3, scale * g[v]);
+            row.insertSegment(dofIdx, scale * g[v]);
         }
     }
 }

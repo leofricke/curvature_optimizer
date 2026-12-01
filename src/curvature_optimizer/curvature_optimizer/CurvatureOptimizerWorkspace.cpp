@@ -23,6 +23,7 @@ CurvatureOptimizerWorkspace::~CurvatureOptimizerWorkspace()
 
 void CurvatureOptimizerWorkspace::initMeshData()
 {
+    m_currentPositions = m_mesh.vertex_property<Eigen::Vector3d>("opt:currentPositions", Eigen::Vector3d::Zero());
     m_currentFaceAreas = m_mesh.face_property<double>("opt:currentFaceAreas", 0.0);
     m_currentFaceNormals = m_mesh.face_property<Eigen::Vector3d>("opt:currentFaceNormals", Eigen::Vector3d::Zero());
     m_currentInteriorAngles = m_mesh.halfedge_property<double>("opt:currentInteriorAngles", 0.0);
@@ -48,8 +49,9 @@ void CurvatureOptimizerWorkspace::reset()
 {
     m_initialized = false;
 
-    m_dofs.reset();
+    m_dofs.clear();
 
+    m_currentPositions = m_mesh.get_vertex_property<Eigen::Vector3d>("opt:currentPositions");
     m_currentFaceAreas = m_mesh.get_face_property<double>("opt:currentFaceAreas");
     m_currentFaceNormals = m_mesh.get_face_property<Eigen::Vector3d>("opt:currentFaceNormals");
     m_currentInteriorAngles = m_mesh.get_halfedge_property<double>("opt:currentInteriorAngles");
@@ -65,6 +67,10 @@ void CurvatureOptimizerWorkspace::reset()
     m_currentMaxCurvatureGradients = m_mesh.get_vertex_property<LocalGradient<Eigen::RowVector3d, 8>>("opt:currentMaxCurvatureGradients");
     m_currentMinCurvatureGradients = m_mesh.get_vertex_property<LocalGradient<Eigen::RowVector3d, 8>>("opt:currentMinCurvatureGradients");
 
+    if (m_currentPositions)
+    {
+        m_mesh.remove_vertex_property<Eigen::Vector3d>(m_currentPositions);
+    }
     if (m_currentFaceAreas)
     {
         m_mesh.remove_face_property<double>(m_currentFaceAreas);
@@ -142,7 +148,32 @@ void CurvatureOptimizerWorkspace::updateGeometry(EnergyFunction::DerivativeMode 
 {
     assert(m_mesh.n_vertices() == m_mesh.vertices_size() && m_mesh.n_edges() == m_mesh.edges_size() && m_mesh.n_faces() == m_mesh.faces_size() &&
            "updateGeometry() iterates by index and requires a mesh without deleted elements");
+#pragma omp parallel for schedule(dynamic, 256)
+    for (int i = 0; i < static_cast<int>(m_mesh.vertices_size()); ++i)
+    {
+        const pmp::Vertex v(i);
+        m_currentPositions[v] = static_cast<Eigen::Vector3d>(m_mesh.position(v));
+    }
+    updateQuantities(mode);
+}
 
+void CurvatureOptimizerWorkspace::updateGeometry(const Eigen::VectorXd& dofs, EnergyFunction::DerivativeMode mode)
+{
+    assert(static_cast<size_t>(dofs.size()) == m_dofs.numDofs());
+    assert(m_mesh.n_vertices() == m_mesh.vertices_size() && m_mesh.n_edges() == m_mesh.edges_size() && m_mesh.n_faces() == m_mesh.faces_size() &&
+           "updateGeometry() iterates by index and requires a mesh without deleted elements");
+#pragma omp parallel for schedule(dynamic, 256)
+    for (int i = 0; i < static_cast<int>(m_mesh.vertices_size()); ++i)
+    {
+        const pmp::Vertex v(i);
+        const int idx = m_dofs.dofIdx(v);
+        m_currentPositions[v] = idx >= 0 ? Eigen::Vector3d(dofs.segment<3>(idx)) : static_cast<Eigen::Vector3d>(m_mesh.position(v));
+    }
+    updateQuantities(mode);
+}
+
+void CurvatureOptimizerWorkspace::updateQuantities(EnergyFunction::DerivativeMode mode)
+{
     // update areas and normals
     double meshArea = 0.0;
 #pragma omp parallel for schedule(dynamic, 256) reduction(+ : meshArea)
@@ -233,9 +264,9 @@ void CurvatureOptimizerWorkspace::updateGeometry(EnergyFunction::DerivativeMode 
     }
 }
 
-Eigen::Vector3d CurvatureOptimizerWorkspace::position(pmp::Vertex v) const
+const Eigen::Vector3d& CurvatureOptimizerWorkspace::position(pmp::Vertex v) const
 {
-    return m_dofs.position(v);
+    return m_currentPositions[v];
 }
 
 const IVertexCurvatureOperator& CurvatureOptimizerWorkspace::getCurrentVertexCurvature(pmp::Vertex v) const

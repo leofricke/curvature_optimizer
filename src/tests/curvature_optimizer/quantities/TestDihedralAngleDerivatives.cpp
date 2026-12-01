@@ -16,7 +16,7 @@ public:
         read(mesh, getTestFile("cylinder_low.off"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -37,21 +37,21 @@ TEST_F(TriangleDihedralAngleDerivativesTest, ComputeTriangleDihedralAngleGradien
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double b_plus = computeTriangleDihedralAngle(ws, e);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double b_minus = computeTriangleDihedralAngle(ws, e);
 
                 const double db = (b_plus - b_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], db, atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -66,7 +66,7 @@ public:
         read(mesh, getTestFile("two_quads_bend.obj"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -80,7 +80,7 @@ TEST_F(PolygonDihedralAngleDerivativesTest, ComputePolygonDihedralAngleGradient)
     Eigen::VectorXd& dofs = ws.m_dofs.getDofs();
     for (pmp::Edge e : mesh.edges())
     {
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
         LocalGradient<Eigen::RowVector3d> g;
         computePolygonDihedralAngleGradient(ws, e, g);
 
@@ -88,21 +88,21 @@ TEST_F(PolygonDihedralAngleDerivativesTest, ComputePolygonDihedralAngleGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double b_plus = computePolygonDihedralAngle(ws, e);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const double b_minus = computePolygonDihedralAngle(ws, e);
 
                 const double db = (b_plus - b_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(g[vv][j], db, atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

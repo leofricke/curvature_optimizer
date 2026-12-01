@@ -40,15 +40,15 @@ void PositionEnergy::evaluateElement(size_t element, GaussNewtonElementContext& 
             JacobianRow& row = ctx.jacobianRow(i);
             if (dofIdx0 >= 0)
             {
-                row.insert(dofIdx0 * 3 + i, target.m_bary.m_alpha);
+                row.insert(dofIdx0 + i, target.m_bary.m_alpha);
             }
             if (dofIdx1 >= 0)
             {
-                row.insert(dofIdx1 * 3 + i, target.m_bary.m_beta);
+                row.insert(dofIdx1 + i, target.m_bary.m_beta);
             }
             if (dofIdx2 >= 0)
             {
-                row.insert(dofIdx2 * 3 + i, target.m_bary.m_gamma);
+                row.insert(dofIdx2 + i, target.m_bary.m_gamma);
             }
         }
     }

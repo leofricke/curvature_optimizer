@@ -17,7 +17,7 @@ public:
 
         ws.m_dualAreaMode = DualAreaMode::Barycentric;
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -33,7 +33,7 @@ TEST_F(CurvatureTensorVertexCurvatureTest, ComputeTensorDeriv)
     for (pmp::Vertex v0 : mesh.vertices())
     {
         dT.clear();
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
 
         CurvatureTensorVertexCurvature curv;
         curv.computeTensorDeriv(ws, v0, dT);
@@ -42,21 +42,21 @@ TEST_F(CurvatureTensorVertexCurvatureTest, ComputeTensorDeriv)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Matrix3d K_plus = curv.computeTensor(ws, v0);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Matrix3d K_minus = curv.computeTensor(ws, v0);
 
                 const Eigen::Matrix3d dK = (K_plus - K_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDerivMatrix(dT[vv].block<3, 3>(0, 3 * j), dK, atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }
@@ -78,7 +78,7 @@ TEST_F(CurvatureTensorVertexCurvatureTest, ComputePrincipalCurvaturesGradient)
 
         gkmax.clear();
         gkmin.clear();
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
 
         CurvatureTensorVertexCurvature curv;
         curv.computePrincipalCurvaturesGradient(ws, v, gkmax, gkmin);
@@ -87,22 +87,22 @@ TEST_F(CurvatureTensorVertexCurvatureTest, ComputePrincipalCurvaturesGradient)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector2d plus = curv.computePrincipalCurvatures(ws, v);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector2d minus = curv.computePrincipalCurvatures(ws, v);
 
                 const Eigen::Vector2d d = (plus - minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDeriv(gkmax[vv][j], d[0], atol));
                 EXPECT_TRUE(checkDeriv(gkmin[vv][j], d[1], atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

@@ -16,7 +16,7 @@ public:
         read(mesh, getTestFile("cylinder_low.off"));
 
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -32,7 +32,7 @@ TEST_F(ScalarFieldGradientDerivativesTest, ComputeScalarFieldGradientJacobian)
     {
         const ScalarFieldFaceData fieldData = { .m_face = f, .m_f0 = 2.0, .m_f1 = 3.0, .m_f2 = 4.0, .m_g0 = {}, .m_g1 = {}, .m_g2 = {} };
 
-        ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+        ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
         LocalGradient<Eigen::Matrix3d, 20> J;
         computeScalarFieldGradientJacobian(ws, fieldData, J);
 
@@ -40,21 +40,21 @@ TEST_F(ScalarFieldGradientDerivativesTest, ComputeScalarFieldGradientJacobian)
         {
             for (size_t j = 0; j < 3; ++j)
             {
-                const size_t i = ws.m_dofs.dofIdx(vv) * 3 + j;
+                const size_t i = ws.m_dofs.dofIdx(vv) + j;
                 const double orig = dofs[i];
 
                 dofs[i] = orig + eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d g_plus = computeScalarFieldGradient(ws, fieldData);
 
                 dofs[i] = orig - eps;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
                 const Eigen::Vector3d g_minus = computeScalarFieldGradient(ws, fieldData);
 
                 const Eigen::Vector3d dg = (g_plus - g_minus) / (2.0 * eps);
                 EXPECT_TRUE(checkDerivMatrix(J[vv].col(j), dg, atol));
                 dofs[i] = orig;
-                ws.updateGeometry();
+                ws.updateGeometry(dofs);
             }
         }
     }

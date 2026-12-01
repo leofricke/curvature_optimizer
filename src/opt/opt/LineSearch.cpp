@@ -33,7 +33,7 @@ bool lineSearchArmijo(Eigen::VectorXd& params, double& currentEnergy, double& st
         current.m_energy = energyFunc.evaluateEnergy(params);
         current.m_hasGradient = false;
 
-        const bool valid = !std::isnan(current.m_energy);
+        const bool valid = std::isfinite(current.m_energy);
         if (valid && current.m_energy <= initial.m_energy + s_armijoCoeff * current.m_alpha * initial.m_gradient)
         {
             currentEnergy = current.m_energy;

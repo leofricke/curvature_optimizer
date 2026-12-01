@@ -2,6 +2,7 @@
 .vs
 .idea
 CMakeSettings.json
+CMakePresets.json
 
 build
 embuild

@@ -17,7 +17,7 @@ public:
 
         ws.m_dualAreaMode = DualAreaMode::Barycentric;
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
     }
 
     pmp::SurfaceMesh mesh;
@@ -37,17 +37,17 @@ TEST_F(PolygonPlanarityEnergyTest, TestPolygonPlanarityEnergyJacobian)
         const double orig = dofs[j];
 
         dofs[j] = orig + eps;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
         energyFunc.evaluateEnergy(dofs);
         const Eigen::VectorXd r_plus = energyFunc.residual();
 
         dofs[j] = orig - eps;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
         energyFunc.evaluateEnergy(dofs);
         const Eigen::VectorXd r_minus = energyFunc.residual();
 
         dofs[j] = orig;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
 
         for (size_t i = 0; i < energyFunc.numResiduals(); ++i)
         {

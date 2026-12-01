@@ -19,7 +19,7 @@ public:
         ws.m_vertexCurvatureOperator = VertexCurvatureOperator::MeanGaussian;
         ws.m_dualAreaMode = DualAreaMode::Barycentric;
         ws.initMeshData();
-        ws.m_dofs.initMeshDofs({});
+        ws.m_dofs.init({});
 
         for (pmp::Vertex v : mesh.vertices())
         {
@@ -38,7 +38,7 @@ public:
 TEST_F(CurvatureEnergyTest, TestCurvatureEnergyJacobian)
 {
     Eigen::VectorXd& dofs = ws.m_dofs.getDofs();
-    ws.updateGeometry(EnergyFunction::DerivativeMode::FirstDerivs);
+    ws.updateGeometry(dofs, EnergyFunction::DerivativeMode::FirstDerivs);
     GaussNewtonEnergyFunction energyFunc({ std::make_shared<CurvatureEnergy>(ws, targetVertexCurvatures) });
     energyFunc.setBuildFullJacobian(true);
     energyFunc.evaluateEnergyAndGradient(dofs);
@@ -50,17 +50,17 @@ TEST_F(CurvatureEnergyTest, TestCurvatureEnergyJacobian)
         const double orig = dofs[j];
 
         dofs[j] = orig + eps;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
         energyFunc.evaluateEnergy(dofs);
         const Eigen::VectorXd r_plus = energyFunc.residual();
 
         dofs[j] = orig - eps;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
         energyFunc.evaluateEnergy(dofs);
         const Eigen::VectorXd r_minus = energyFunc.residual();
 
         dofs[j] = orig;
-        ws.updateGeometry();
+        ws.updateGeometry(dofs);
 
         for (size_t i = 0; i < energyFunc.numResiduals(); ++i)
         {

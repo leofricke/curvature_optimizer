@@ -122,7 +122,7 @@ void CurvatureVariationEnergy::evaluateElement(size_t element, GaussNewtonElemen
                 const int dofIdx = m_ws.m_dofs.dofIdx(vv);
                 if (dofIdx >= 0)
                 {
-                    row.insertSegment(dofIdx * 3, sqrtA * d * J[vv].row(i));
+                    row.insertSegment(dofIdx, sqrtA * d * J[vv].row(i));
                 }
             }
             for (pmp::Vertex vv : ga)
@@ -130,7 +130,7 @@ void CurvatureVariationEnergy::evaluateElement(size_t element, GaussNewtonElemen
                 const int dofIdx = m_ws.m_dofs.dofIdx(vv);
                 if (dofIdx >= 0)
                 {
-                    row.insertSegment(dofIdx * 3, r * ga[vv]);
+                    row.insertSegment(dofIdx, r * ga[vv]);
                 }
             }
         }

@@ -309,7 +309,7 @@ Timings CurvatureOptimizer::compute(const std::vector<pmp::Vertex>& lockedVertic
     m_ws->updateGeometry();
     initTargetMetric();
 
-    m_ws->m_dofs.initMeshDofs(lockedVertices);
+    m_ws->m_dofs.init(lockedVertices);
 
     std::shared_ptr<GaussNewtonEnergyFunction> energyFunc = createEnergyFunction();
 
@@ -321,7 +321,7 @@ Timings CurvatureOptimizer::compute(const std::vector<pmp::Vertex>& lockedVertic
     optimizer.setDynamicInitialStepSize(m_dynamicInitialStepSize);
     optimizer.setVerbose(m_verbose);
 
-    energyFunc->addBeforeEvaluateCallback([&](const Eigen::VectorXd&, EnergyFunction::DerivativeMode mode) { m_ws->updateGeometry(mode); });
+    energyFunc->addBeforeEvaluateCallback([&](const Eigen::VectorXd& params, EnergyFunction::DerivativeMode mode) { m_ws->updateGeometry(params, mode); });
 
     optimizer.setUpdateCallback(
         [&](const Eigen::VectorXd&, double currentEnergy)
@@ -348,7 +348,7 @@ Timings CurvatureOptimizer::compute(const std::vector<pmp::Vertex>& lockedVertic
 
     m_ws->m_dofs.updateMesh();
     m_ws->updateGeometry();
-    m_ws->m_dofs.reset();
+    m_ws->m_dofs.clear();
 
     return optimizer.getStatistics().m_timings;
 }

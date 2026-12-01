@@ -25,8 +25,17 @@ struct CurvatureOptimizerWorkspace
 
     void updateVertexCurvatureOperator();
 
+    /**
+    * Updates all quantities from the mesh positions.
+    */
     void updateGeometry(EnergyFunction::DerivativeMode mode = EnergyFunction::DerivativeMode::NoDerivs);
-    Eigen::Vector3d position(pmp::Vertex v) const;
+
+    /**
+    * Updates all quantities from the given dofs. Locked vertices keep their mesh positions.
+    */
+    void updateGeometry(const Eigen::VectorXd& dofs, EnergyFunction::DerivativeMode mode = EnergyFunction::DerivativeMode::NoDerivs);
+
+    const Eigen::Vector3d& position(pmp::Vertex v) const;
 
     const IVertexCurvatureOperator& getCurrentVertexCurvature(pmp::Vertex v) const;
     IVertexCurvatureOperator& getCurrentVertexCurvature(pmp::Vertex v);
@@ -37,6 +46,7 @@ struct CurvatureOptimizerWorkspace
     MeshDofs m_dofs;
 
     double m_currentMeshArea;
+    pmp::VertexProperty<Eigen::Vector3d> m_currentPositions;
     pmp::FaceProperty<double> m_currentFaceAreas;
     pmp::FaceProperty<Eigen::Vector3d> m_currentFaceNormals;
     pmp::HalfedgeProperty<double> m_currentInteriorAngles;
@@ -55,4 +65,7 @@ struct CurvatureOptimizerWorkspace
     bool m_robustDihedralAngles;
     DualAreaMode m_dualAreaMode;
     VertexCurvatureOperator m_vertexCurvatureOperator;
+
+private:
+    void updateQuantities(EnergyFunction::DerivativeMode mode);
 };
