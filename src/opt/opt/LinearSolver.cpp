@@ -28,11 +28,18 @@ private:
 #if defined(HAS_MKL)
 #include <Eigen/PardisoSupport>
 #endif
+#if defined(HAS_MKL_INTEL_THREAD)
+extern "C" void kmp_set_blocktime(int); // from Intel OpenMP runtime
+#endif
 class PardisoLDLTSolver : public LinearSolverImpl
 {
 public:
     PardisoLDLTSolver()
     {
+#if defined(HAS_MKL_INTEL_THREAD)
+        // idle MKL threads would spin and slow down the OpenMP loops of the assembly
+        kmp_set_blocktime(0);
+#endif
         //m_solver.pardisoParameterArray()[33] = omp_get_num_threads(); // enable CNR mode for reproducible results
     }
 
