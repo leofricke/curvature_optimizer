@@ -90,6 +90,13 @@ public:
     * Enables verbose output during optimization.
     */
     void setVerbose(bool verbose);
+
+    bool getDisableMultiThreading() const;
+    /**
+    * Useful for reproducible results (but much slower).
+    */
+    void setDisableMultiThreading(bool disable);
+
     /**
     * Callback invoked after each optimization step.
     */
@@ -140,5 +147,6 @@ private:
     double m_currentCurvatureError;
 
     bool m_verbose;
+    bool m_disableMultiThreading;
     MeshUpdateCallback m_meshUpdateCallback;
 };

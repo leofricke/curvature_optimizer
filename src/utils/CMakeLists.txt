@@ -8,6 +8,7 @@ list (APPEND HEADER_FILES
     utils/MathUtil.h
     utils/Ray.h
     utils/RobustSqrt.h
+    utils/SingleThreadGuard.h
     utils/Timer.h
 )
 

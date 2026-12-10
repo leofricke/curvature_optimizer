@@ -13,6 +13,7 @@
 #include "energies/WillmoreEnergy.h"
 #include "quantities/BoundaryCurvatureDerivatives.h"
 #include "opt/GaussNewtonOptimizer.h"
+#include "utils/SingleThreadGuard.h"
 #include "opt/GaussNewtonEnergyFunction.h"
 #include <numbers>
 #include <stdexcept>
@@ -30,7 +31,8 @@ CurvatureOptimizer::CurvatureOptimizer(std::shared_ptr<pmp::SurfaceMesh> mesh)
       m_positionEnergyWeight(1.0),
       m_initialCurvatureError(0.0),
       m_currentCurvatureError(0.0),
-      m_verbose(false)
+      m_verbose(false),
+      m_disableMultiThreading(false)
 {
     m_ws = std::make_unique<CurvatureOptimizerWorkspace>(*m_mesh);
 }
@@ -227,6 +229,16 @@ void CurvatureOptimizer::setVerbose(bool verbose)
     m_verbose = verbose;
 }
 
+bool CurvatureOptimizer::getDisableMultiThreading() const
+{
+    return m_disableMultiThreading;
+}
+
+void CurvatureOptimizer::setDisableMultiThreading(bool disable)
+{
+    m_disableMultiThreading = disable;
+}
+
 void CurvatureOptimizer::setMeshUpdateCallback(MeshUpdateCallback callback)
 {
     m_meshUpdateCallback = callback;
@@ -305,6 +317,8 @@ Timings CurvatureOptimizer::compute(const std::vector<pmp::Vertex>& lockedVertic
     {
         throw std::runtime_error("Call initMesh() first");
     }
+
+    const SingleThreadGuard singleThreadGuard(m_disableMultiThreading);
 
     m_ws->updateGeometry();
     initTargetMetric();
