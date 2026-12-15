@@ -16,13 +16,6 @@ else ()
     add_compile_options(-Wshadow)
 endif()
 
-option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
-if(ENABLE_ASAN AND UNIX)
-    add_compile_options(-fsanitize=address)
-    add_link_options(-fsanitize=address)
-    message(STATUS "AddressSanitizer is enabled")
-endif()
-
 if(EMSCRIPTEN)
     add_compile_options(-fexceptions)
     add_link_options(-fexceptions)

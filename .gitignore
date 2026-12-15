@@ -2,8 +2,8 @@
 .vs
 .idea
 CMakeSettings.json
-CMakePresets.json
 
+out
 build
 embuild
 cmake-build-*

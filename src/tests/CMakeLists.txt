@@ -41,8 +41,6 @@ list (APPEND SOURCE_FILES
     utils/TestInlineVector.cpp
 )
 
-enable_testing()
-
 add_executable(test_runner ${HEADER_FILES} ${SOURCE_FILES})
 target_include_directories(test_runner PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(test_runner utils io opt curvature_optimizer)
