@@ -3,6 +3,22 @@
 #include <pmp/algorithms/utilities.h>
 #include "color/ColorMap.h"
 
+namespace
+{
+
+// WebGL2/OpenGL ES 3 only provide glDepthRangef,
+// OpenGL 3.3 core only provides glDepthRange.
+void depth_range(float near_val, float far_val)
+{
+#ifdef __EMSCRIPTEN__
+    glDepthRangef(near_val, far_val);
+#else
+    glDepthRange(near_val, far_val);
+#endif
+}
+
+} // namespace
+
 AdvancedMeshRenderer::AdvancedMeshRenderer(SurfaceMesh& mesh)
     : m_mesh(mesh), m_dirty(true), m_drawMode(DrawMode::Plain), m_meshColor(0.0), m_meshAlpha(1.0), m_showNormals(false), m_showBoundingBox(false), m_meshRenderer(m_mesh)
 {
@@ -53,12 +69,11 @@ void AdvancedMeshRenderer::draw(const CameraState& cameraState)
 
     m_meshRenderer.set_front_color(m_meshColor);
     m_meshRenderer.set_back_color(m_meshColor);
-    m_meshRenderer.set_specular(0.0);
     m_meshRenderer.set_alpha(m_meshAlpha);
 
-    glDepthRange(0.01, 1.0);
+    depth_range(0.01, 1.0);
     m_meshRenderer.draw(cameraState.m_projectionMatrix, cameraState.m_modelViewMatrix, getPmpDrawMode());
-    glDepthRange(0.0, 1.0);
+    depth_range(0.0, 1.0);
 
     m_vectorFieldRenderer.draw(cameraState);
 
